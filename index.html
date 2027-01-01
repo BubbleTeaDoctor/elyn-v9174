@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="elyn-build" content="9174">
+<meta name="theme-color" content="#171417">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<script src="./mobile-init.js"></script>
+<meta name="color-scheme" content="dark">
+<title>艾琳·维斯特 V9.17.4 · 全姿态 · 自然手臂联动 · 星辰书阁</title>
+<link rel="stylesheet" href="style.css">
+<main>
+ <section id="scene" aria-label="艾琳的实时全身模型">
+  <canvas id="avatar" aria-label="拖动转头，滚轮缩放"></canvas>
+
+  <div class="mast"><div class="signature">ELYN <i>WESTER</i></div><span>艾琳 · 维斯特</span></div>
+  <div id="loading" role="status">正在载入半身及面部图层…</div>
+  <div class="transport">
+    <button id="pause" title="暂停或继续 · 空格">暂停</button><span class="partition"></span>
+    <button id="out" title="缩小">−</button><button id="zoom" title="切换半身与面部特写">100%</button><button id="in" title="放大">＋</button>
+    <span class="partition"></span><button id="full" title="收起或展开控制面板 · H">沉浸</button>
+  </div>
+  <div class="framing" aria-label="镜头视野"><button data-framing="full" aria-pressed="true">全身</button><button data-framing="half" aria-pressed="false">半身</button><button data-framing="chest" aria-pressed="false">胸像</button><button data-framing="head" aria-pressed="false">头肩</button></div><div class="live"><span id="light"></span><span id="status">正在载入</span></div>
+ </section>
+ <aside>
+  <header><h1>角色工作台 <sub>V9.17.4 · 全身 · 星仪直播</sub></h1><button id="reset" title="恢复正面中性状态 · R">复位</button></header>
+  <div class="group">
+   <h2>驱动方式</h2>
+   <div id="modes" class="strip">
+    <button data-mode="demo" aria-pressed="true">演示</button><button data-mode="follow">跟随</button><button data-mode="manual">手动</button><button data-mode="camera" id="camera">面捕</button>
+   </div>
+   <div class="mobile-install" role="status"><span id="mobile-cache">正在准备离线资源…</span><button id="reload-mobile" hidden>更新到新版</button><button id="install-mobile" hidden>安装到桌面</button></div><p id="arm-live-status" class="hint" role="status" hidden></p><p id="hint">拖动人物转头，双击回正。空格暂停。</p>
+   <div class="row"><button id="audio" aria-pressed="false">麦克风口型</button><button id="calibrate" hidden>校准正面</button><button id="blink" aria-pressed="true">自动眨眼</button></div>
+   <details id="face-tuning" hidden><summary>面捕灵敏度与闭眼校准</summary><div id="capture-controls"></div><label class="ios-eye"><input type="checkbox" id="ios-eye-mode"> iPhone 闭眼识别增强</label>
+    <div class="row"><button id="calibrate-closed">闭眼校准（3秒）</button></div>
+    <p>先校准正面。再点闭眼校准并闭眼三秒。可分别调整视线、闭眼、开口和笑容灵敏度。</p>
+    <p id="capture-calibration-status" role="status"></p><p id="capture-meter" role="status"></p><p id="eye-readout"></p>
+   </details>
+  </div>
+  <div class="group">
+   <h2>表情与口型 <small>1 – 7</small></h2>
+   <div class="express">
+    <button data-exp="neutral" aria-pressed="true">自然</button><button data-exp="smile">浅笑</button><button data-exp="wink">眨单眼</button><button data-exp="closed">闭眼</button>
+    <button data-exp="surprise">惊讶</button><button data-exp="a">张口 A</button><button data-exp="o">圆唇 O</button>
+    <button data-exp="pout">撅嘴 U</button><button data-exp="press">抿嘴 M</button><button data-exp="frown">嘴角下压</button><button data-exp="smirk">单侧嘴角</button><button data-exp="ee">咧嘴 E</button>
+   </div>
+  </div>
+  <div class="group">
+   <h2>角色姿态</h2><div class="express pose-actions"><button data-arm-action="idle" aria-pressed="true">慵懒站姿</button><button data-arm-action="glasses" aria-pressed="false">扶镜姿态</button><button data-arm-action="book" aria-pressed="false">捧书姿态</button><button data-arm-action="stream" aria-pressed="false">直播 · 动捕</button><button data-arm-action="folded" aria-pressed="false">双手环抱</button></div><p class="hint">五种姿态均可随身体和肩臂轻动。非直播姿态保持刚性手型与衣袖，避免拉伸；接触姿态限制动作幅度。</p><p id="gesture-loading" class="hint" role="status">标准动作资源正在准备…</p>
+  </div>
+  <div class="group">
+   <h2>可选装饰</h2><div class="express"><button data-toggle="star" aria-pressed="false">星仪</button><button id="orbit-toggle" aria-pressed="true">环绕飞行</button></div>
+   <div id="orbit-controls"><label for="orbit-flight">每圈飞行 <input id="orbit-flight" type="range" min="8" max="36" step="1" value="16"><output id="orbit-flight-value">16 秒</output></label>
+   <label for="orbit-pause">停留间隔 <input id="orbit-pause" type="range" min="2" max="30" step="1" value="10"><output id="orbit-pause-value">10 秒</output></label></div>
+   <div class="row"><button id="orbit-restart" title="回到停靠位置，3秒后开启新一圈">重新巡游</button></div>
+<div class="lunar-controls"><h3>月纱</h3><div class="express"><button id="lunar-veil" aria-pressed="true">月纱</button></div>
+<p class="fine">薄纱固定在后发两侧。风从纱褶间掠过，停风后垂落。风力调节摆幅，风速调节节奏。</p>
+<label for="lunar-wind">风力 <input id="lunar-wind" type="range" min="0" max="150" value="100" step="5"><output id="lunar-wind-value">100%</output></label>
+<label for="lunar-speed">风速 <input id="lunar-speed" type="range" min="50" max="170" value="100" step="5"><output id="lunar-speed-value">100%</output></label>
+</div>
+   <p class="hint">星仪先停靠，再徐徐环绕；关闭环绕会停在当前飞行位置，再次开启即可继续。速度与停留设置自动保存。</p>
+   <h2 class="background-title">直播背景</h2><label class="bg-setting" for="bg-select">场景 <select id="bg-select"><option value="library">星辰书阁</option><option value="dark">原版深色</option><option value="light">原版浅色</option><option value="transparent">透明预览</option></select></label>
+  </div>
+  <div class="group">
+   <h2>头部姿态 </h2>
+   <div class="row audits">
+    <button data-mode="inspect" aria-pressed="false" title="完整转向左右并停留，再回正">左右巡检</button>
+    <button data-mode="corners" aria-pressed="false" title="依次停在左上、右上、右下、左下，再回正 · 8">四角巡检</button>
+    <button data-mode="sweep" aria-pressed="false" title="跨中线往返、换向和绕圈，再回正 · 9">对角巡检</button>
+   </div>
+   <div class="poses">
+    <button data-pose="left">向左</button><button data-pose="up">抬头</button><button data-pose="home">正面</button><button data-pose="down">低头</button><button data-pose="right">向右</button>
+   </div>
+   <div class="poses" role="group" aria-label="手动四角满行程">
+    <button data-pose="ul" title="向左并抬头至最大角度">↖ 左上</button>
+    <button data-pose="ur" title="向右并抬头至最大角度">右上 ↗</button>
+    <button data-pose="dl" title="向左并低头至最大角度">↙ 左下</button>
+    <button data-pose="dr" title="向右并低头至最大角度">右下 ↘</button>
+   </div>
+   <div id="sliders"></div>
+   <h2>身体动捕与关节调节</h2><div class="row"><label><input id="body-tracking" type="checkbox" checked> 身体与手臂实时随动</label><button id="body-calibrate" type="button">校准身体</button></div><p id="body-capture-status" class="hint">身体联动始终有效；真人肩肘腕入镜时增强追踪。</p><div class="row"><button id="arm-check" type="button">测试当前姿态手臂</button><span id="arm-check-status" class="hint"></span></div><p class="hint">测试只演示当前姿态的绑定，并非摄像数据。肩肘腕入镜时真人追踪，离开画面时自然联动。</p><label class="bg-setting">身体识别质量 <select id="body-quality"><option value="auto">自动 · Full / Lite</option><option value="full">高精度 Full</option><option value="lite">轻量 Lite</option></select></label><label class="bg-setting">手臂随动方式 <select id="arm-drive"><option value="hybrid">混合 · 追踪＋身体联动</option><option value="body">仅身体联动</option></select></label><label class="bg-setting" for="arm-swing">身体带臂幅度 <input id="arm-swing" type="range" min="50" max="150" step="5" value="100"><output id="arm-swing-value">100%</output></label><label class="ios-eye"><input id="body-mirror" type="checkbox" checked> 镜像随动（切换后重新校准）</label><div id="body-sliders"></div>
+  </div>
+  <div class="group">
+   <h2>图层检查 <small id="count"></small></h2>
+   <div class="row"><label><input type="checkbox" id="eye-white" checked> 独立眼白</label><label><input type="checkbox" id="eye-iris" checked> 独立虹膜／瞳孔</label></div>
+   <div class="row switches">
+    <button data-toggle="glasses" aria-pressed="true">眼镜</button>
+    <button data-toggle="pendant" aria-pressed="true">耳坠</button>
+    <button data-toggle="fringe" aria-pressed="true">鬓发</button>
+    <button id="mesh" aria-pressed="false">网格</button>
+   </div>
+   <details><summary>单独显示或隐藏部件</summary><div id="layers"></div></details>
+  </div>
+  <footer><button id="stage">打开透明舞台 ↗</button><button id="bg" title="切换深色、浅色、透明棋盘背景">换背景</button></footer>
+  <p id="info" role="status"></p>
+  <p id="diagnosis" role="status" hidden></p>
+  <p id="timing" hidden></p>
+ </aside>
+</main>
+<video id="feed" hidden playsinline muted></video>
+<script src="art.js"></script><script src="body-art.js"></script><script src="app.js?v=9174"></script>
+<script src="mobile-install.js?v=9174"></script>
+</html>

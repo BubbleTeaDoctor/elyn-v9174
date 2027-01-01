@@ -1,0 +1,6 @@
+MediaPipe Pose Landmarker Full, original unmodified FP16 task bundle, 9,398,198 bytes.
+Copyright MediaPipe Authors / Google; Apache License 2.0 (see Apache-2.0.txt).
+Official model card/license and exact SHA-256: https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Full
+Upstream SHA-256 verified: 4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad
+Official Google download: https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task
+Google sample checksum verification: https://github.com/google-ai-edge/mediapipe-samples/blob/main/examples/pose_landmarker/ios/RunScripts/download_models.sh
